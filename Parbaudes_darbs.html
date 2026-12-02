@@ -92,7 +92,7 @@ svg{display:block}
 
 /* ---------- darba zona ---------- */
 .work{display:flex;flex:1;min-height:0;position:relative}
-.paperwrap{flex:1;background:#dfe4ec;padding:14px;overflow:auto}
+.paperwrap{flex:1;background:#dfe4ec;padding:14px;overflow:auto;scroll-padding-top:30px}
 .paper{background:#fff;max-width:720px;margin:0 auto;min-height:100%;padding:34px 46px;
        box-shadow:0 2px 10px rgba(0,0,0,.18);user-select:none;-webkit-user-select:none;cursor:text}
 .para{margin-bottom:12px;line-height:1.75}
@@ -350,7 +350,7 @@ button.act:disabled{background:#c5ccd6;cursor:not-allowed}
 
 /* ---------- lineāls ---------- */
 .ruler{height:22px;margin:0 auto 3px;background:#fff;border:1px solid #c7cedb;border-radius:2px;
-       position:relative;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+       position:sticky;top:0;z-index:6;user-select:none;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .ruler .num{position:absolute;top:5px;font-size:8.5px;color:#7a8394;transform:translateX(-50%)}
 .ruler .zone{border-right:1px solid #c7cedb}
 .ruler .zone.r{border-right:0;border-left:1px solid #c7cedb}
@@ -385,7 +385,7 @@ button.act:disabled{background:#c5ccd6;cursor:not-allowed}
     <div class="qat">
       <div class="qbtn" id="qUndo" title="Atcelt (Ctrl+Z)">&#8630;</div>
       <div class="qbtn" id="qRedo" title="Atkārtot">&#8631;</div>
-      <span class="docname">Pārbaudes darbs — teksta noformēšana</span>
+      <span class="docname">Pārbaudes darbs — teksta noformēšana (skolotājas versija)</span>
     </div>
     <div class="winbtns"><span>&#8722;</span><span>&#9633;</span><span>&#10005;</span></div>
   </div>
@@ -917,14 +917,14 @@ T: {
     "ūdensaugi"
   ],
   tasks: [
-    { a: "virsraksts", b: "fonts <b>Times New Roman</b>, <b>izmērs 26</b>, novieto to <b>lapas vidū</b>", g: [0, 1] },
+    { a: "virsraksts", b: "fonts <b>Times New Roman</b>, <b>izmērs 24</b>, novieto to <b>lapas vidū</b>", g: [0, 1] },
     { a: "rindkopa", b: "fonts <b>Arial</b>, <b>izmērs 14</b>, līdzinājums <b>abās malās</b>", g: [2, 3] },
     { a: "rindkopa", b: "<b>pirmās rindas atkāpe</b> (pavelc lineāla augšējo zobiņu)", g: [4] },
     { a: "vārds <w>dambis</w> jebkurā locījumā", b: "<b>treknraksts</b> un <b>tumši zila burtu krāsa</b>", g: [5] },
     { a: "trīs īsās rindiņas", b: "<b>aizzīmju saraksts</b>", g: [6] }
   ],
   goals: [
-    tt({ font: "Times New Roman", size: "26" }),
+    tt({ font: "Times New Roman", size: "24" }),
     al(0, "center"),
     ev([1], { font: "Arial", size: "14" }),
     { paras: [1], alignAll: "justify" },
@@ -1043,14 +1043,14 @@ T: {
     "saknes"
   ],
   tasks: [
-    { a: "virsraksts", b: "fonts <b>Times New Roman</b>, <b>izmērs 26</b>, novieto to <b>lapas vidū</b>", g: [0, 1] },
+    { a: "virsraksts", b: "fonts <b>Times New Roman</b>, <b>izmērs 24</b>, novieto to <b>lapas vidū</b>", g: [0, 1] },
     { a: "rindkopa", b: "fonts <b>Arial</b>, <b>izmērs 14</b>, līdzinājums <b>abās malās</b>", g: [2, 3] },
     { a: "rindkopa", b: "<b>pirmās rindas atkāpe</b> (pavelc lineāla augšējo zobiņu)", g: [4] },
     { a: "vārds <w>ala</w> jebkurā locījumā", b: "<b>treknraksts</b> un <b>tumši zila burtu krāsa</b>", g: [5] },
     { a: "trīs īsās rindiņas", b: "<b>aizzīmju saraksts</b>", g: [6] }
   ],
   goals: [
-    tt({ font: "Times New Roman", size: "26" }),
+    tt({ font: "Times New Roman", size: "24" }),
     al(0, "center"),
     ev([1], { font: "Arial", size: "14" }),
     { paras: [1], alignAll: "justify" },
@@ -1283,21 +1283,22 @@ const report = {};               /* līmenis -> pēdējās pārbaudes kļūdas *
 const saved = {};                /* līmenis -> saglabātais darbs */
 function syncLevels(){
   LCODES = levelsOf(variant).map(l=>l[0]);
-  LCODES.forEach(c=>{ if(done[c] === undefined){ done[c] = false; report[c] = null; } });
+  LCODES.forEach(c=>{ if(done[dk(c)] === undefined){ done[dk(c)] = false; report[dk(c)] = null; } });
 }
-LCODES.forEach(c=>{ done[c] = false; report[c] = null; });
+LCODES.forEach(c=>{ done[dk(c)] = false; report[dk(c)] = null; });
 
 function cur(){ return EXAM[variant][level]; }
 var teacher = false;
 
-function levelDone(lv){ return !!done[lv]; }
+function dk(lv){ return variant + "|" + lv; }
+function levelDone(lv){ return !!done[dk(lv)]; }
 function unlocked(lv){
   if(teacher) return true;
   const k = LCODES.indexOf(lv);
   if(k === 0) return true;
-  return done[LCODES[k-1]];
+  return done[dk(LCODES[k-1])];
 }
-function allDone(){ return LCODES.every(c=>done[c]); }
+function allDone(){ return LCODES.every(c=>done[dk(c)]); }
 function nextLevel(lv){
   const k = LCODES.indexOf(lv);
   return k < LCODES.length - 1 ? LCODES[k+1] : null;
@@ -1486,6 +1487,7 @@ function load(){
   images = [];
   inserted = {};
   selImg = -1;
+  caret = { p: -1, i: -1 };
   workKey = snapKey();
   restoreWork(workKey);
   sel.clear(); history = []; redoStack = []; updateUndo();
@@ -1859,10 +1861,15 @@ function syncToolbar(){
 }
 
 /* ================= atcelšana ================= */
-function snap(){ return JSON.stringify({s:state, a:align, n:indent, w:docWords, l:lists, v:plevel}); }
+function snap(){ return JSON.stringify({s:state, a:align, n:indent, w:docWords, l:lists, v:plevel,
+  t:tstyle, g:images, q:inserted}); }
 function restore(j){
   const o = JSON.parse(j);
   state = o.s; align = o.a; indent = o.n; docWords = o.w; lists = o.l; plevel = o.v;
+  if(o.t) tstyle = o.t;
+  if(o.g) images = o.g;
+  if(o.q) inserted = o.q;
+  selImg = -1;
 }
 function snapshot(){ history.push(snap()); if(history.length > 60) history.shift(); redoStack = []; updateUndo(); }
 function updateUndo(){
@@ -2022,9 +2029,11 @@ function clean(t){ return t.toLowerCase().replace(/[.,!?;:—„“”()]/g, "")
 function targetsOf(goal){
   if(goal.title) return words(0).map((_,i)=>[0,i]);
   if(goal.forms){
-    const out = [];
-    for(let p = 1; p < paraCount(); p++)
+    const out = [], sp = cur().paras.indexOf(SLOT) + 1;
+    for(let p = 1; p < paraCount(); p++){
+      if(p === sp) continue;                       /* ielīmētais teksts nav uzdevuma daļa */
       words(p).forEach((x,i)=>{ if(goal.forms.indexOf(clean(x)) >= 0) out.push([p,i]); });
+    }
     return out;
   }
   if(goal.range){
@@ -2051,12 +2060,15 @@ function targetsOf(goal){
 }
 function expectedMap(){
   const map = {};
-  cur()[mi].goals.forEach(goal=>{
-    if(goal.align !== undefined) return;
+  cur().goals.forEach(goal=>{
+    if(goal.align !== undefined || goal.alignAll !== undefined) return;
+    if(goal.list !== undefined || goal.image || goal.insert !== undefined || goal.indent) return;
+    const src = goal.every || goal;
     targetsOf(goal).forEach(([p,i])=>{
       const k = p+":"+i;
       map[k] = map[k] || {};
-      PROPS.forEach(pr=>{ if(goal[pr] !== undefined) map[k][pr] = goal[pr]; });
+      PROPS.forEach(pr=>{ if(src[pr] !== undefined) map[k][pr] = src[pr]; });
+      if(goal.style) { map[k].size = "any"; map[k].color = "any"; }
     });
   });
   return map;
@@ -2065,13 +2077,19 @@ const LIST_NAME = {bullet:"aizzīmju sarakstu", number:"numurētu sarakstu", mul
 
 function expectedList(){
   const map = {};
-  cur()[mi].goals.forEach(g=>{ if(g.list !== undefined) map[g.para] = g.list; });
+  cur().goals.forEach(g=>{
+    if(g.list === undefined) return;
+    (g.paras || [g.para]).forEach(p=>map[p] = g.list);
+  });
   return map;
 }
 
 function expectedAlign(){
   const map = {};
-  cur()[mi].goals.forEach(g=>{ if(g.align !== undefined) map[g.para] = g.align; });
+  cur().goals.forEach(g=>{
+    if(g.align !== undefined) map[g.para] = g.align;
+    if(g.alignAll !== undefined) g.paras.forEach(p=>map[p] = g.alignAll);
+  });
   return map;
 }
 const ORD = ["", "Pirmā", "Otrā", "Trešā", "Ceturtā", "Piektā", "Sestā", "Septītā", "Astotā"];
@@ -2083,25 +2101,26 @@ function paraName(p){
 }
 function extraProblems(){
   const exp = expectedMap(), expAl = expectedAlign(), expL = expectedList(), out = [];
+  const slotP = cur().paras.indexOf(SLOT) + 1;
   for(let p = 0; p < paraCount(); p++){
+    if(p === slotP) continue;              /* ielīmētais teksts — vārdi nav zināmi */
     const ws = words(p);
     for(let i = 0; i < ws.length; i++){
       const k = p+":"+i, st = state[p][i], req = exp[k] || {};
       const nm = "vārdam «" + ws[i].replace(/[.,!?;:]$/,"") + "»";
       PROPS.forEach(pr=>{
         if(req[pr] !== undefined) return;
+        if(pr === "uStyle") return;
         if(String(st[pr]).toLowerCase() !== String(DEF[pr]).toLowerCase())
           out.push(nm + " ir uzlikts " + LABEL[pr] + ", bet uzdevumā tas nebija prasīts — iezīmē to un spied «Notīrīt»");
       });
-      if(ws[i] !== origWords[p][i])
-        out.push(nm + " ir mainīts burtu reģistrs, bet uzdevumā tas nebija prasīts — atcel ar Ctrl+Z");
     }
     if(expAl[p] === undefined && align[p] !== "left")
       out.push(paraName(p) + " ir līdzināta " + ALIGN_NAME[align[p]] + ", bet uzdevumā tas nebija prasīts");
     if(lists[p].type !== "none" && expL[p] === undefined)
       out.push(paraName(p) + " ir pārvērsta par sarakstu, bet uzdevumā tas nebija prasīts — spied to pašu saraksta pogu vēlreiz");
-    if(plevel[p] > 0)
-      out.push(paraName(p) + " ir nobīdīta ar atkāpi, bet uzdevumā tas nebija prasīts — spied «Samazināt atkāpi»");
+    if(plevel[p] > 0 && (!lists[p] || lists[p].type === "none"))
+      out.push(paraName(p) + " ir nobīdīta ar atkāpi — pirmās rindas atkāpei lieto lineāla augšējo zobiņu, nevis atkāpes pogu");
   }
   return out;
 }
@@ -2111,10 +2130,15 @@ function check(){
   m.goals.forEach(goal=>{ goalProblems(goal).forEach(x=>problems.push(x)); });
   const uniq = [...new Set(problems)];
   if(ansShown){ setMsg("Rādītas atbildes — paslēp tās, lai skolēns pilda pats.", "bad"); return; }
-  report[level] = uniq;
+  const extra = extraProblems();
+  report[dk(level)] = uniq.concat(extra.map(x=>"liekais: " + x));
+  if(!uniq.length && extra.length){
+    setMsg(extra[0] + ".", "bad");
+    return;
+  }
   if(!uniq.length){
-    const first = !done[level];
-    done[level] = true;
+    const first = !done[dk(level)];
+    done[dk(level)] = true;
     saveWork();
     buildLevels(); updateProgress();
     const nx = nextLevel(level);
@@ -2580,7 +2604,7 @@ function startExam(){
   pupil = { name: n, klase: k };
   startedAt = Date.now();
   syncLevels();
-  LCODES.forEach(c=>{ done[c] = false; report[c] = null; delete saved[variant + "|" + c]; });
+  LCODES.forEach(c=>{ done[dk(c)] = false; report[dk(c)] = null; delete saved[variant + "|" + c]; });
   $("startScr").classList.add("off");
   syncLevels();
   level = LCODES[0];
@@ -2592,18 +2616,18 @@ function finishExam(){
   saveWork();
   let best = "—", html = "";
   LCODES.forEach(c=>{
-    if(done[c]) best = c;
-    const probs = report[c];
+    if(done[dk(c)]) best = c;
+    const probs = report[dk(c)];
     html += '<div class="lv">' + levelName(c) + "</div>";
-    if(done[c]) html += '<div class="ok">✓ izpildīts</div>';
+    if(done[dk(c)]) html += '<div class="ok">✓ izpildīts</div>';
     else if(!probs) html += '<div class="er">nav sākts</div>';
     else probs.slice(0,8).forEach(x=>{ html += '<div class="er">• ' + x + "</div>"; });
   });
   $("cardTitle").textContent = "Darbs pabeigts";
   $("cardSub").textContent = pupil.name + " · " + pupil.klase + " · " + VARIANT_NAME[variant];
   if(variant === "C"){
-    const n = LCODES.filter(c=>done[c]).length;
-    const band = done["2"] ? "A vai P" : done["1"] ? "S vai T" : "—";
+    const n = LCODES.filter(c=>done[dk(c)]).length;
+    const band = done[dk("2")] ? "A vai P" : done[dk("1")] ? "S vai T" : "—";
     $("cardStars").innerHTML = '<div class="verdict" style="font-size:30px;letter-spacing:1px">' + band + "</div>" +
       '<div style="font-size:13px;color:#555">izpildīti ' + n +
       ' no 2 darbiem · precīzo vērtējumu izliek skolotāja</div>';
@@ -2785,7 +2809,7 @@ function docHtml(W, label){
     out += '<div class="ppara' + (W.indent[p] ? " ind" : "") + '" style="text-align:' + W.align[p] +
            ";padding-left:" + (W.plevel[p] * 22) + 'px">';
     if(marks[p]) out += '<span style="font-size:11pt">' + esc(marks[p]) + "&nbsp;</span>";
-    if(p === 1) out += "<!--IMG-->";
+    out += "<!--IMGP" + p + "-->";
     out += W.docWords[p].map((w,i)=>
       '<span style="' + wordStyle(W.state[p][i]) + '">' + esc(w || "____") + "</span>").join(" ");
     out += "</div>";
@@ -2797,8 +2821,10 @@ function docHtml(W, label){
           im.pos === "tr" || im.pos === "cr" ? "6px 0 6px auto" : "6px auto"));
     const bd = im.bord === "bord1" ? ";border:2px solid #1F2A6B"
              : im.bord === "bord2" ? ";border:5px solid #1F2A6B" : "";
-    out = out.replace("<!--IMG-->", '<img src="' + im.src + '" style="width:' + im.width + 'cm;' + fl + bd + '">');
+    const mk = "<!--IMGP" + (im.para >= 0 && im.para < W.docWords.length ? im.para : 1) + "-->";
+    out = out.replace(mk, mk + '<img src="' + im.src + '" style="width:' + im.width + 'cm;' + fl + bd + '">');
   });
+  out = out.replace(/<!--IMGP\d+-->/g, "");
   return out + '<div class="pfoot">Jaunmārupes pamatskola &middot; datorika 3. klasei &middot; ' +
          'Interaktīvo rīku sagatavoja Jolanta Grosberga-Gernere</div></div>';
 }
@@ -2920,7 +2946,7 @@ function savePdfLevel(){
   let html = "";
   LCODES.forEach(c=>{
     const W = (c === level) ? currentWork() : saved[variant + "|" + c];
-    if(W) html += docHtml(W, levelName(c) + (done[c] ? " — izpildīts" : " — nepabeigts"));
+    if(W) html += docHtml(W, levelName(c) + (done[dk(c)] ? " — izpildīts" : " — nepabeigts"));
   });
   if(!html){ setMsg("Vēl nav ko saglabāt.", "bad"); return; }
   printSet(html, fileName());
@@ -3162,14 +3188,6 @@ $("pdfTheme").onclick = ()=>{ $("overlay").style.display = "none"; savePdfTheme(
     if(e.ctrlKey && e.shiftKey && e.code === "F9"){
       e.preventDefault(); e.stopImmediatePropagation(); toggle(); return;
     }
-    if(e.key === "Escape"){
-      escCount++;
-      clearTimeout(escTimer);
-      escTimer = setTimeout(()=>{ escCount = 0; }, 2000);
-      if(escCount >= 3){ escCount = 0; e.preventDefault(); e.stopImmediatePropagation(); toggle(); }
-      return;
-    }
-    escCount = 0;
   }, true);
 })();
 
