@@ -385,7 +385,7 @@ button.act:disabled{background:#c5ccd6;cursor:not-allowed}
     <div class="qat">
       <div class="qbtn" id="qUndo" title="Atcelt (Ctrl+Z)">&#8630;</div>
       <div class="qbtn" id="qRedo" title="Atkārtot">&#8631;</div>
-      <span class="docname">Pārbaudes darbs — teksta noformēšana (skolotājas versija)</span>
+      <span class="docname">Patstāvīgais darbs ar vērtējumu — teksta noformēšana</span>
     </div>
     <div class="winbtns"><span>&#8722;</span><span>&#9633;</span><span>&#10005;</span></div>
   </div>
@@ -756,7 +756,7 @@ button.act:disabled{background:#c5ccd6;cursor:not-allowed}
     <div class="startbox">
       <div class="sHead">
         <div class="sKicker">DATORIKA &middot; 3. KLASE</div>
-        <div class="sTitle">Pārbaudes darbs</div>
+        <div class="sTitle">Patstāvīgais darbs ar vērtējumu</div>
         <div class="sSub">Teksta noformēšana Word dokumentā</div>
       </div>
       <div class="sBody">
@@ -2799,7 +2799,7 @@ function wordStyle(st){
 function pupilHead(){
   return '<div class="phead"><b>' + esc(pupil.name || "—") + '</b> &middot; ' +
          esc(pupil.klase || "") + ' klase &middot; ' + variant + ' variants &middot; ' +
-         'pārbaudes darbs «Teksta noformēšana»</div>';
+         'patstāvīgais darbs ar vērtējumu «Teksta noformēšana»</div>';
 }
 
 function docHtml(W, label){
