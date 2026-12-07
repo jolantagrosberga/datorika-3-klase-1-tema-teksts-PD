@@ -94,8 +94,9 @@ svg{display:block}
 .work{display:flex;flex:1;min-height:0;position:relative}
 .paperwrap{flex:1;background:#dfe4ec;padding:14px;overflow:auto;scroll-padding-top:30px}
 .paper{background:#fff;max-width:720px;margin:0 auto;min-height:100%;padding:34px 46px;
+       font-size-adjust:0.50;
        box-shadow:0 2px 10px rgba(0,0,0,.18);user-select:none;-webkit-user-select:none;cursor:text}
-.para{margin-bottom:12px;line-height:1.75}
+.para{margin-bottom:12px;line-height:1.75;font-size-adjust:0.50}
 .para.ind{text-indent:2.2em}
 .pmark{display:inline-block;width:20px;color:#b9c2ce;cursor:pointer;user-select:none;font-size:14px}
 .marker{display:inline-block;min-width:26px;margin-right:4px;color:#222;user-select:none}
@@ -1348,7 +1349,7 @@ A: {
   ],
   tasks: [
     { a: "virsraksts", b: "stils <b>Virsraksts 1</b> un novieto to <b>lapas vidū</b>", g: [0, 1] },
-    { a: "abas rindkopas", b: "fonts <b>Calibri</b>, <b>izmērs 12</b>, līdzinājums <b>abās malās</b>", g: [2, 3, 4] },
+    { a: "abas rindkopas", b: "fonts <b>Georgia</b>, <b>izmērs 12</b>, līdzinājums <b>abās malās</b>", g: [2, 3, 4] },
     { a: "abas rindkopas", b: "<b>pirmās rindas atkāpe</b> (lineāla augšējais zobiņš)", g: [5, 6] },
     { a: "vārds <w>vāvere</w> jebkurā locījumā", b: "<b>slīpraksts</b> un <b>tumši zaļa burtu krāsa</b>", g: [7] },
     { a: "teikums par ligzdu", b: "<b>treknraksts</b> un <b>dzeltena krāsa zem burtiem</b>", g: [8] },
@@ -1359,8 +1360,8 @@ A: {
   goals: [
     tt({ style: "h1" }),
     al(0, "center"),
-    ev([1], { font: "Calibri", size: "12" }),
-    ev([2], { font: "Calibri", size: "12" }),
+    ev([1], { font: "Georgia", size: "12" }),
+    ev([2], { font: "Georgia", size: "12" }),
     { paras: [1, 2], alignAll: "justify" },
     ind(1), ind(2),
     w(["vāvere","vāveres","vāverei","vāveru"], { i: true, color: "#2e7d32" }),
@@ -1386,7 +1387,7 @@ P: {
   tasks: [
     { a: "trūkstošā teksta daļa", b: "atrodi tekstu internetā, nokopē ar <b>Ctrl+C</b>, ieklikšķini pelēkajā rindiņā un ielīmē ar <b>Ctrl+V</b>", g: [0] },
     { a: "virsraksts", b: "stils <b>Virsraksts 1</b> un novieto to <b>lapas vidū</b>", g: [1, 2] },
-    { a: "visas trīs rindkopas", b: "fonts <b>Calibri</b>, <b>izmērs 12</b>, līdzinājums <b>abās malās</b>", g: [3, 4, 5, 6] },
+    { a: "visas trīs rindkopas", b: "fonts <b>Georgia</b>, <b>izmērs 12</b>, līdzinājums <b>abās malās</b>", g: [3, 4, 5, 6] },
     { a: "visas trīs rindkopas", b: "<b>pirmās rindas atkāpe</b> (lineāla augšējais zobiņš)", g: [7, 8, 9] },
     { a: "vārds <w>lapsa</w> jebkurā locījumā", b: "<b>treknraksts</b> un <b>tumši zila burtu krāsa</b>", g: [10] },
     { a: "vārds <w>aste</w> jebkurā locījumā", b: "<b>dzeltena krāsa zem burtiem</b>", g: [11] },
@@ -1399,9 +1400,9 @@ P: {
     { insert: 1 },
     tt({ style: "h1" }),
     al(0, "center"),
-    ev([1], { font: "Calibri", size: "12" }),
-    ev([2], { font: "Calibri", size: "12" }),
-    ev([3], { font: "Calibri", size: "12" }),
+    ev([1], { font: "Georgia", size: "12" }),
+    ev([2], { font: "Georgia", size: "12" }),
+    ev([3], { font: "Georgia", size: "12" }),
     { paras: [1, 2, 3], alignAll: "justify" },
     ind(1), ind(2), ind(3),
     w(["lapsa","lapsas","lapsu","lapsai"], { b: true, color: "#1F4E79" }),
@@ -1473,7 +1474,7 @@ A: {
   ],
   tasks: [
     { a: "virsraksts", b: "stils <b>Virsraksts 1</b> un novieto to <b>lapas vidū</b>", g: [0, 1] },
-    { a: "abas rindkopas", b: "fonts <b>Calibri</b>, <b>izmērs 12</b>, līdzinājums <b>abās malās</b>", g: [2, 3, 4] },
+    { a: "abas rindkopas", b: "fonts <b>Georgia</b>, <b>izmērs 12</b>, līdzinājums <b>abās malās</b>", g: [2, 3, 4] },
     { a: "abas rindkopas", b: "<b>pirmās rindas atkāpe</b> (lineāla augšējais zobiņš)", g: [5, 6] },
     { a: "vārds <w>zaķis</w> jebkurā locījumā", b: "<b>slīpraksts</b> un <b>tumši zaļa burtu krāsa</b>", g: [7] },
     { a: "teikums par zaķēniem", b: "<b>treknraksts</b> un <b>dzeltena krāsa zem burtiem</b>", g: [8] },
@@ -1484,8 +1485,8 @@ A: {
   goals: [
     tt({ style: "h1" }),
     al(0, "center"),
-    ev([1], { font: "Calibri", size: "12" }),
-    ev([2], { font: "Calibri", size: "12" }),
+    ev([1], { font: "Georgia", size: "12" }),
+    ev([2], { font: "Georgia", size: "12" }),
     { paras: [1, 2], alignAll: "justify" },
     ind(1), ind(2),
     w(["zaķis","zaķa","zaķim","zaķi"], { i: true, color: "#2e7d32" }),
@@ -1510,7 +1511,7 @@ P: {
   tasks: [
     { a: "trūkstošā teksta daļa", b: "atrodi tekstu internetā, nokopē ar <b>Ctrl+C</b>, ieklikšķini pelēkajā rindiņā un ielīmē ar <b>Ctrl+V</b>", g: [0] },
     { a: "virsraksts", b: "stils <b>Virsraksts 1</b> un novieto to <b>lapas vidū</b>", g: [1, 2] },
-    { a: "visas trīs rindkopas", b: "fonts <b>Calibri</b>, <b>izmērs 12</b>, līdzinājums <b>abās malās</b>", g: [3, 4, 5, 6] },
+    { a: "visas trīs rindkopas", b: "fonts <b>Georgia</b>, <b>izmērs 12</b>, līdzinājums <b>abās malās</b>", g: [3, 4, 5, 6] },
     { a: "visas trīs rindkopas", b: "<b>pirmās rindas atkāpe</b> (lineāla augšējais zobiņš)", g: [7, 8, 9] },
     { a: "vārds <w>bite</w> jebkurā locījumā", b: "<b>treknraksts</b> un <b>tumši zila burtu krāsa</b>", g: [10] },
     { a: "vārds <w>strops</w> jebkurā locījumā", b: "<b>dzeltena krāsa zem burtiem</b>", g: [11] },
@@ -1523,9 +1524,9 @@ P: {
     { insert: 1 },
     tt({ style: "h1" }),
     al(0, "center"),
-    ev([1], { font: "Calibri", size: "12" }),
-    ev([2], { font: "Calibri", size: "12" }),
-    ev([3], { font: "Calibri", size: "12" }),
+    ev([1], { font: "Georgia", size: "12" }),
+    ev([2], { font: "Georgia", size: "12" }),
+    ev([3], { font: "Georgia", size: "12" }),
     { paras: [1, 2, 3], alignAll: "justify" },
     ind(1), ind(2), ind(3),
     w(["bite","bites","bišu","bitēm","bitei","biti"], { b: true, color: "#1F4E79" }),
@@ -1572,7 +1573,7 @@ C: {
   ],
   tasks: [
     { a: "virsraksts", b: "stils <b>Virsraksts 1</b> un novieto to <b>lapas vidū</b>", g: [0, 1] },
-    { a: "rindkopa", b: "fonts <b>Calibri</b>, <b>izmērs 14</b>, līdzinājums <b>abās malās</b>", g: [2, 3] },
+    { a: "rindkopa", b: "fonts <b>Georgia</b>, <b>izmērs 14</b>, līdzinājums <b>abās malās</b>", g: [2, 3] },
     { a: "rindkopa", b: "<b>pirmās rindas atkāpe</b> (pavelc lineāla augšējo zobiņu)", g: [4] },
     { a: "vārds <w>dzenis</w> jebkurā locījumā", b: "<b>treknraksts</b> un <b>tumši zila burtu krāsa</b>", g: [5] },
     { a: "trīs īsās rindiņas", b: "<b>aizzīmju saraksts</b>", g: [6] },
@@ -1582,7 +1583,7 @@ C: {
   goals: [
     tt({ style: "h1" }),
     al(0, "center"),
-    ev([1], { font: "Calibri", size: "14" }),
+    ev([1], { font: "Georgia", size: "14" }),
     { paras: [1], alignAll: "justify" },
     ind(1),
     w(["dzenis","dzeņa","dzenim","dzeni"], { b: true, color: "#1F4E79" }),
@@ -1606,8 +1607,8 @@ const TEXT_COLORS = [["#000000","melns"],["#C00000","sarkans"],["#1F4E79","zils"
 const HL_COLORS = [["none","bez krāsas"],["#FFE066","dzeltens"],["#C6F0C2","zaļš"],["#BBDDFB","zils"],["#FFC9C9","sarkans"]];
 const ALIGN_NAME = {left:"pa kreisi", center:"lapas vidū", right:"pa labi", justify:"abās malās"};
 const FONT_CSS = {
-  "Aptos (Body)":"Aptos, Calibri, Candara, sans-serif",
-  "Calibri":"Calibri, Candara, sans-serif",
+  "Aptos (Body)":"'Segoe UI', Candara, Tahoma, Verdana, sans-serif",   /* bez Aptos: visos skolas datoros vienāds */
+  "Calibri":"Calibri, Candara, 'Segoe UI', sans-serif",
   "Arial":"Arial, Helvetica, sans-serif",
   "Times New Roman":"'Times New Roman', Times, serif",
   "Georgia":"Georgia, 'Times New Roman', serif",
@@ -2978,9 +2979,11 @@ function pasteIntoSlot(txt){
   }
   snapshot();
   const ws = clean.split(" ");
+  /* pārņem to noformējumu, kas jau uzlikts šai rindiņai (Word: sapludināt formatējumu) */
+  const base = (state[p] && state[p][0]) ? Object.assign({}, state[p][0]) : Object.assign({}, DEF);
   docWords[p] = ws.slice();
   origWords[p] = ws.slice();
-  state[p] = ws.map(()=>Object.assign({}, DEF));
+  state[p] = ws.map(()=>Object.assign({}, base));
   gaps[p] = ws.map(()=>false);
   gapTail[p] = ws.map(()=>"");
   const need = SNIPPETS[variant].keys || [];
@@ -3337,12 +3340,12 @@ function workOf(th, lv, k){
 function printCss(){
   return "*{box-sizing:border-box}" +
     "body{margin:0;padding:14mm 12mm;background:#fff;color:#000;" +
-      "font-family:Aptos,Calibri,Candara,'Segoe UI',sans-serif}" +
+      "font-family:'Segoe UI',Candara,Tahoma,Verdana,sans-serif;font-size-adjust:0.50}" +
     ".pdoc{page-break-after:always;break-after:page}" +
     ".pdoc:last-child{page-break-after:auto;break-after:auto}" +
     ".plabel{font:bold 11pt/1.4 Arial,sans-serif;color:#1F4E79;" +
       "border-bottom:1px solid #9bb4d0;padding-bottom:3px;margin-bottom:12px}" +
-    ".ppara{margin-bottom:9pt;line-height:1.65}" +
+    ".ppara{margin-bottom:9pt;line-height:1.65;font-size-adjust:0.50}" +
     ".ppara.ind{text-indent:2.2em}" +
     ".phead{font:10pt Arial,sans-serif;color:#444;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px}" +
     ".pdoc img{max-width:100%}" +
