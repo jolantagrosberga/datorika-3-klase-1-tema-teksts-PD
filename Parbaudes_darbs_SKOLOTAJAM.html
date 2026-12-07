@@ -2793,7 +2793,7 @@ function buildPicMenus(){
     '<div class="mi' + (im.wrap === k ? " on" : "") + '" data-k="' + k + '">' + WRAP_NAME[k] + "</div>").join("");
   $("palPos").querySelectorAll(".mi").forEach(el=>{
     el.onmousedown = e=>e.preventDefault();
-    el.onclick = ()=>{ imgChange(x=>x.pos = el.dataset.k); closeDrops(); };
+    el.onclick = ()=>{ imgChange(x=>{ x.pos = el.dataset.k; presetXY(x); }); closeDrops(); };
   });
   $("palWrap").querySelectorAll(".mi").forEach(el=>{
     el.onmousedown = e=>e.preventDefault();
@@ -2806,6 +2806,20 @@ function buildPicMenus(){
     el.onmousedown = e=>e.preventDefault();
     el.onclick = ()=>{ imgChange(x=>x.bord = el.dataset.k); closeDrops(); };
   });
+}
+
+/* Pozīcijas izvēlne — brīvās koordinātes pēc izvēlētā stūra */
+function presetXY(im){
+  const page = $("page");
+  const paras = Array.prototype.slice.call(page.children)
+    .filter(el=>el.classList && el.classList.contains("para"));
+  const colW = (paras.length ? paras[0].clientWidth : page.clientWidth) || 1;
+  const imgW = im.width * CM * scaleNow() / 1.3;
+  const left = (im.pos === "tl" || im.pos === "cl");
+  im.x  = left ? 0 : Math.max(0, 1 - imgW / colW);
+  im.dy = 0;
+  im.para = (im.pos === "tl" || im.pos === "tr") ? 1
+          : Math.max(1, Math.min(3, paraCount() - 1));
 }
 
 function imgChange(f){
@@ -2852,16 +2866,24 @@ function renderImages(page, scale){
       return;
     }
 
-    /* aplaušana — attēls peld teksta malā */
-    const left = (im.pos === "tl" || im.pos === "cl");
-    boxEl.style.cssFloat = left ? "left" : "right";
-    boxEl.style.margin = (im.wrap === "tight")
-      ? (left ? "1px 8px 3px 0" : "1px 0 3px 8px")
-      : (left ? "3px 16px 8px 0" : "3px 0 8px 16px");
-    const base = (im.para >= 0 ? im.para : 1);
-    const row = (im.pos === "tl" || im.pos === "tr" || im.pos === "center")
-              ? base : Math.min(base + 1, page.children.length - 1);
-    const host = page.children[Math.max(1, Math.min(row, page.children.length - 1))];
+    /* aplaušana — attēls stāv tur, kur skolēns to nolicis; teksts plūst apkārt */
+    const host = page.children[Math.max(1, Math.min(im.para >= 0 ? im.para : 1,
+                                                    page.children.length - 1))] || page.lastElementChild;
+    const colW = (host ? host.clientWidth : 0) || page.clientWidth;
+    const imgW = im.width * CM * scale / 1.3;
+    const gapX = (im.wrap === "tight") ? 8 : 16;
+    const gapY = (im.wrap === "tight") ? 3 : 8;
+    let x = (im.x === undefined)
+          ? ((im.pos === "tl" || im.pos === "cl") ? 0 : Math.max(0, 1 - imgW / colW))
+          : im.x;
+    x = Math.max(0, Math.min(x, Math.max(0, 1 - imgW / colW)));
+    const leftPx = x * colW;
+    const onLeft = (leftPx + imgW / 2) <= colW / 2;
+    const dy = Math.max(0, im.dy || 0) * scale;
+    boxEl.style.cssFloat = onLeft ? "left" : "right";
+    boxEl.style.margin = onLeft
+      ? dy + "px " + gapX + "px " + gapY + "px " + Math.round(leftPx) + "px"
+      : dy + "px " + Math.round(Math.max(0, colW - leftPx - imgW)) + "px " + gapY + "px " + gapX + "px";
     if(host) host.insertBefore(boxEl, host.firstChild);
     else page.appendChild(boxEl);
   });
@@ -3139,6 +3161,13 @@ function zoneOf(px, py, W, H){
   return left ? "cl" : "cr";
 }
 
+/* no brīvā novietojuma atvasina Word pozīcijas nosaukumu — to prasa uzdevums */
+function posFromXY(q){
+  const left  = (q.px + q.imgW / 2) <= q.colW / 2;
+  const augsa = (q.py + q.imgH / 2) <= q.pageH * 0.45;
+  return augsa ? (left ? "tl" : "tr") : (left ? "cl" : "cr");
+}
+
 function imgDragStart(e, k){
   const im = images[k];
   if(!im) return;
@@ -3152,23 +3181,65 @@ function imgDragStart(e, k){
   }
   const page = $("page");
   e.preventDefault();
-  const zone = $("dz");
+  const sc = scaleNow();
+  const box = document.querySelector(".imgbox");
+  const b0 = box ? box.getBoundingClientRect() : page.getBoundingClientRect();
+  const grabX = e.clientX - b0.left, grabY = e.clientY - b0.top;
+  const imgH0 = b0.height;
+  const ghost = $("dz");
   let moved = false;
-  const move = ev=>{
-    const r = page.getBoundingClientRect();
-    const z = zoneOf(ev.clientX - r.left, ev.clientY - r.top, r.width, r.height);
-    moved = true;
-    showZone(z);
+
+  const place = ev=>{
+    const pr = page.getBoundingClientRect();
+    const paras = Array.prototype.slice.call(page.children)
+      .filter(el=>el.classList && el.classList.contains("para"));
+    if(!paras.length) return null;
+    const padL = paras[0].getBoundingClientRect().left - pr.left;
+    const colW = paras[0].clientWidth;
+    const imgW = im.width * CM * sc / 1.3;
+    let px = ev.clientX - grabX - pr.left - padL;
+    let py = ev.clientY - grabY - pr.top;
+    px = Math.max(0, Math.min(px, Math.max(0, colW - imgW)));
+    py = Math.max(0, Math.min(py, Math.max(0, pr.height - imgH0)));
+    let idx = 1, top = 0;
+    paras.forEach(el=>{
+      const rr = el.getBoundingClientRect();
+      if(py >= rr.top - pr.top - 6){
+        idx = Array.prototype.indexOf.call(page.children, el);
+        top = rr.top - pr.top;
+      }
+    });
+    return { px, py, idx, dy: Math.max(0, (py - top) / sc), imgW, imgH: imgH0,
+             padL, colW, pageH: pr.height, x: colW > 0 ? px / colW : 0 };
   };
+
+  const move = ev=>{
+    const q = place(ev); if(!q) return;
+    moved = true;
+    ghost.style.display = "block"; ghost.classList.add("on");
+    ghost.innerHTML = "";
+    ghost.style.width  = q.imgW + "px";
+    ghost.style.height = q.imgH + "px";
+    const op = ghost.offsetParent || ghost.parentElement;
+    const opr = op ? op.getBoundingClientRect() : { left: 0, top: 0 };
+    const pgr = page.getBoundingClientRect();
+    ghost.style.left = (pgr.left - opr.left + q.padL + q.px) + "px";
+    ghost.style.top  = (pgr.top  - opr.top  + q.py) + "px";
+  };
+
   const up = ev=>{
     document.removeEventListener("mousemove", move);
     document.removeEventListener("mouseup", up);
-    zone.classList.remove("on"); zone.style.display = "none";
+    ghost.classList.remove("on"); ghost.style.display = "none"; ghost.innerHTML = "";
     if(!moved) return;
-    const r = page.getBoundingClientRect();
-    const z = zoneOf(ev.clientX - r.left, ev.clientY - r.top, r.width, r.height);
-    snapshot(); im.pos = z; render(); syncImgBar();
-    setMsg("Attēls pārvietots: " + POS_NAME[z] + ".");
+    const q = place(ev); if(!q) return;
+    snapshot();
+    im.x = q.x;
+    im.dy = q.dy;
+    im.para = Math.max(1, q.idx);
+    im.pos = posFromXY(q);
+    render(); syncImgBar();
+    setMsg("Attēls novietots: " + POS_NAME[im.pos] + ".");
   };
   document.addEventListener("mousemove", move);
   document.addEventListener("mouseup", up);
@@ -3220,10 +3291,22 @@ function docHtml(W, label){
     out += "</div>";
   }
   (W.images || []).forEach(im=>{
-    const fl = (im.wrap !== "inline")
-      ? ("float:" + ((im.pos === "tl" || im.pos === "cl") ? "left;margin:0 12px 8px 0" : "right;margin:0 0 8px 12px"))
-      : ("display:block;margin:6px " + (im.pos === "tl" || im.pos === "cl" ? "auto 6px 0" :
-          im.pos === "tr" || im.pos === "cr" ? "6px 0 6px auto" : "6px auto"));
+    let fl;
+    if(im.wrap !== "inline"){
+      /* brīvais novietojums: x daļa no slejas platuma, dy nobīde uz leju */
+      const colCm = 16.0;                       /* teksta slejas platums A4 lapā */
+      const xCm = Math.max(0, Math.min((im.x === undefined
+                    ? ((im.pos === "tl" || im.pos === "cl") ? 0 : 1 - im.width / colCm)
+                    : im.x) * colCm, Math.max(0, colCm - im.width)));
+      const dyPx = Math.max(0, Math.round((im.dy || 0)));
+      const onLeft = (xCm + im.width / 2) <= colCm / 2;
+      fl = onLeft
+        ? "float:left;margin:" + dyPx + "px 12px 8px " + xCm.toFixed(2) + "cm"
+        : "float:right;margin:" + dyPx + "px " + Math.max(0, colCm - xCm - im.width).toFixed(2) + "cm 8px 12px";
+    } else {
+      fl = "display:block;margin:6px " + (im.pos === "tl" || im.pos === "cl" ? "auto 6px 0" :
+            im.pos === "tr" || im.pos === "cr" ? "6px 0 6px auto" : "6px auto");
+    }
     const bd = im.bord === "bord1" ? ";border:2px solid #1F2A6B"
              : im.bord === "bord2" ? ";border:5px solid #1F2A6B" : "";
     const mk = "<!--IMGP" + (im.para >= 0 && im.para < W.docWords.length ? im.para : 1) + "-->";
